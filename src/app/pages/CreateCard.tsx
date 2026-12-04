@@ -139,6 +139,19 @@ export default function CreateCard() {
     }
   };
 
+  const handleSelectPosition = async (selected: string) => {
+    setPosition(selected);
+
+    if (isAuthenticated()) {
+      try {
+        await updateUserProfile({ position: selected });
+        toast.success(`Position set to ${selected}`);
+      } catch {
+        toast.error('Saved to card, but failed to update your profile');
+      }
+    }
+  };
+
   const cardUser = {
     id: 'custom',
     name: name || 'YOUR NAME',
@@ -219,7 +232,7 @@ export default function CreateCard() {
             edit={{
               onPhotoTap: () => fileInputRef.current?.click(),
               onNameChange: setName,
-              onPositionChange: setPosition,
+              onPositionChange: handleSelectPosition,
               onNationTap: () => setNationPickerOpen(true),
               onClubTap: () => setClubPickerOpen(true),
               onAttrNameChange: (id, attrName) => updateStat(id, 'name', attrName),

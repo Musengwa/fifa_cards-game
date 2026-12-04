@@ -59,6 +59,16 @@ const GROUP_IMAGE_BUCKET = 'make-44e0fa0c-group-images';
   }
 })();
 
+// Must match POSITIONS in src/app/components/FifaCard.tsx
+const POSITIONS = [
+  'GK', 'CB', 'LB', 'RB', 'LWB', 'RWB',
+  'CDM', 'CM', 'CAM', 'RM', 'LM',
+  'RW', 'LW', 'CF', 'ST',
+];
+
+// Must match MAX_ATTRIBUTES in src/app/lib/attributes.ts
+const MAX_ATTRIBUTES = 6;
+
 // Helper to verify auth
 const verifyAuth = async (authHeader: string | null) => {
   if (!authHeader) return null;
@@ -223,10 +233,14 @@ app.put("/make-server-44e0fa0c/user/profile", async (c) => {
       return c.json({ error: 'Profile not found' }, 404);
     }
 
-    const allowedFields = ['name', 'club', 'clubLogoUrl', 'nationality', 'nationalityFlagUrl'] as const;
+    const allowedFields = ['name', 'club', 'clubLogoUrl', 'nationality', 'nationalityFlagUrl', 'position'] as const;
     const updates: Record<string, unknown> = {};
     for (const field of allowedFields) {
       if (body[field] !== undefined) updates[field] = body[field];
+    }
+
+    if (updates.position !== undefined && !POSITIONS.includes(updates.position as string)) {
+      return c.json({ error: `Position must be one of: ${POSITIONS.join(', ')}` }, 400);
     }
 
     const updatedProfile = { ...profile, ...updates };
@@ -387,6 +401,17 @@ app.post("/make-server-44e0fa0c/group/create", async (c) => {
       return c.json({ error: 'Name, attributes, and award categories are required' }, 400);
     }
 
+    if (!Array.isArray(attributes) || attributes.length === 0 || attributes.length > MAX_ATTRIBUTES) {
+      return c.json({ error: `Groups need between 1 and ${MAX_ATTRIBUTES} attributes` }, 400);
+    }
+
+    // Keep only the fields the app uses: { id, name, description }
+    const cleanAttributes = attributes.map((a: any) => ({
+      id: String(a.id),
+      name: String(a.name || '').trim().slice(0, 30),
+      description: String(a.description || '').trim().slice(0, 140),
+    }));
+
     const groupId = `group_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
     const group = {
@@ -395,7 +420,7 @@ app.post("/make-server-44e0fa0c/group/create", async (c) => {
       description: description || '',
       groupImageUrl: null,
       creatorId: userId,
-      attributes, // [{ id, name }]
+      attributes: cleanAttributes, // [{ id, name, description }]
       awardCategories, // [{ id, name }]
       cardsReleased: false,
       analyticsVisible: false,

@@ -392,7 +392,11 @@ function AwardSegment({
 
         {/* Settled candidates hover along the card's bottom edge once revealed */}
         {revealed && (
-          <div className="absolute left-1/2 -translate-x-1/2 bottom-2 sm:bottom-4 z-30 flex flex-wrap justify-center gap-2 max-w-full px-4">
+          <div
+            className="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-3 sm:translate-y-4 z-30 grid justify-items-center gap-2 sm:gap-3 px-4"
+            // At most 4 per row; fewer candidates just get fewer columns so the row stays centered.
+            style={{ gridTemplateColumns: `repeat(${Math.min(4, candidates.length || 1)}, minmax(0, 1fr))` }}
+          >
             {candidates.map((member) => (
               <motion.div
                 key={member.id}

@@ -8,6 +8,7 @@ import { Checkbox } from '../components/ui/checkbox';
 import { ArrowLeft, Plus, X, Star } from 'lucide-react';
 import { API_BASE_URL, getAuthHeaders } from '../lib/supabase';
 import { isMainAward, formatAwardName } from '../lib/awards';
+import { MAX_ATTRIBUTES, describeAttribute, type GroupAttribute } from '../lib/attributes';
 import { toast } from 'sonner';
 
 export default function CreateGroup() {
@@ -15,12 +16,16 @@ export default function CreateGroup() {
   const [loading, setLoading] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [description, setDescription] = useState('');
-  const [attributes, setAttributes] = useState([
-    { id: '1', name: 'Pace' },
-    { id: '2', name: 'Shooting' },
-    { id: '3', name: 'Passing' },
-  ]);
+  const [attributes, setAttributes] = useState<GroupAttribute[]>(() =>
+    [
+      { id: '1', name: 'Pace' },
+      { id: '2', name: 'Shooting' },
+      { id: '3', name: 'Passing' },
+    ].map((a) => ({ ...a, description: describeAttribute(a) }))
+  );
   const [newAttribute, setNewAttribute] = useState('');
+  const [newAttributeDescription, setNewAttributeDescription] = useState('');
+  const atAttributeLimit = attributes.length >= MAX_ATTRIBUTES;
   const [awardCategories, setAwardCategories] = useState([
     { id: '1', name: 'Best Player' },
     { id: '2', name: 'Most Improved' },
@@ -29,13 +34,23 @@ export default function CreateGroup() {
   const [newAwardIsMain, setNewAwardIsMain] = useState(false);
 
   const addAttribute = () => {
-    if (newAttribute.trim()) {
-      setAttributes([
-        ...attributes,
-        { id: Date.now().toString(), name: newAttribute.trim() },
-      ]);
-      setNewAttribute('');
+    if (!newAttribute.trim()) return;
+    if (atAttributeLimit) {
+      toast.error(`Maximum ${MAX_ATTRIBUTES} attributes`);
+      return;
     }
+    const draft = { id: Date.now().toString(), name: newAttribute.trim() };
+    setAttributes([
+      ...attributes,
+      // Blank description falls back to a built-in meaning for common names like "Pace".
+      { ...draft, description: newAttributeDescription.trim() || describeAttribute(draft) },
+    ]);
+    setNewAttribute('');
+    setNewAttributeDescription('');
+  };
+
+  const updateAttributeDescription = (id: string, description: string) => {
+    setAttributes(attributes.map((attr) => (attr.id === id ? { ...attr, description } : attr)));
   };
 
   const removeAttribute = (id: string) => {
@@ -68,6 +83,11 @@ export default function CreateGroup() {
 
     if (attributes.length === 0) {
       toast.error('Please add at least one attribute');
+      return;
+    }
+
+    if (attributes.length > MAX_ATTRIBUTES) {
+      toast.error(`Maximum ${MAX_ATTRIBUTES} attributes`);
       return;
     }
 
@@ -152,32 +172,53 @@ export default function CreateGroup() {
 
               {/* Attributes */}
               <div className="space-y-3">
-                <Label>Rating Attributes *</Label>
+                <Label>
+                  Rating Attributes * <span className="text-gray-400 font-normal">({attributes.length}/{MAX_ATTRIBUTES})</span>
+                </Label>
                 <p className="text-sm text-gray-500">
-                  Define the attributes that users will rate each other on (e.g., Speed, Skills, etc.)
+                  Define the attributes that users will rate each other on (e.g., Speed, Skills, etc.).
+                  The description is what people see when they hover the stat on a card.
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <Input
-                    placeholder="Add new attribute"
+                    placeholder={atAttributeLimit ? `Maximum ${MAX_ATTRIBUTES} attributes` : 'Attribute name'}
                     value={newAttribute}
+                    disabled={atAttributeLimit}
                     onChange={(e) => setNewAttribute(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addAttribute())}
+                    className="sm:w-48"
                   />
-                  <Button type="button" onClick={addAttribute}>
+                  <Input
+                    placeholder="What does it mean? (optional)"
+                    value={newAttributeDescription}
+                    disabled={atAttributeLimit}
+                    onChange={(e) => setNewAttributeDescription(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addAttribute())}
+                    maxLength={140}
+                  />
+                  <Button type="button" onClick={addAttribute} disabled={atAttributeLimit}>
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
-                <div className="flex flex-wrap gap-2 mt-3">
+                <div className="space-y-2 mt-3">
                   {attributes.map((attr) => (
                     <div
                       key={attr.id}
-                      className="flex items-center gap-2 bg-green-100 text-green-800 px-3 py-1 rounded-full"
+                      className="flex items-center gap-2 bg-green-100 text-green-800 pl-3 pr-2 py-1.5 rounded-lg"
                     >
-                      <span>{attr.name}</span>
+                      <span className="font-semibold shrink-0 w-24 truncate">{attr.name}</span>
+                      <input
+                        value={attr.description || ''}
+                        onChange={(e) => updateAttributeDescription(attr.id, e.target.value)}
+                        placeholder="Add a description"
+                        maxLength={140}
+                        className="flex-1 min-w-0 bg-transparent text-sm text-green-900 placeholder:text-green-700/50 outline-none border-b border-transparent focus:border-green-600"
+                      />
                       <button
                         type="button"
                         onClick={() => removeAttribute(attr.id)}
-                        className="hover:text-red-600"
+                        className="hover:text-red-600 shrink-0"
+                        aria-label={`Remove ${attr.name}`}
                       >
                         <X className="w-4 h-4" />
                       </button>

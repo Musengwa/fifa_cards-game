@@ -14,6 +14,7 @@ export const updateUserProfile = async (
     clubLogoUrl: string;
     nationality: string;
     nationalityFlagUrl: string;
+    position: string;
   }>
 ) => {
   const response = await fetch(`${API_BASE_URL}/user/profile`, {

@@ -8,7 +8,10 @@
 --  2. group_seed_restricted  - INCOMPLETE, RESTRICTED (cards hidden, analytics hidden)
 --                              only 6 members, 6 attributes, 3 awards, partial ratings/votes
 --  3. group_seed_open        - INCOMPLETE, NO RESTRICTION (cards released, analytics visible)
---                              all 11 users, 8 attributes, 3 awards, partial ratings/votes
+--                              all 11 users, 6 attributes (the app max), 3 awards, partial ratings/votes
+--
+-- Every attribute has a description (shown on hover on the card), and every
+-- test user gets a playing position on their profile.
 --
 -- Values are random, but each user has a "bias" (skill level) and each award has
 -- weighted favourites, so there are clear-ish winners every run.
@@ -72,18 +75,29 @@ INSERT INTO seed_groups VALUES
      (SELECT array_agg(uid ORDER BY bias DESC) FROM seed_users),
      true,  true,  false, 0.55, 0.55, '2026-12-04 15:20:00+00');
 
-CREATE TEMP TABLE seed_attrs (gid text, attr_id text, name text, ord int) ON COMMIT DROP;
+CREATE TEMP TABLE seed_attrs (gid text, attr_id text, name text, description text, ord int) ON COMMIT DROP;
 INSERT INTO seed_attrs VALUES
   -- ended: 6 attributes
-  ('group_seed_ended','1','Pace',1), ('group_seed_ended','2','Shooting',2), ('group_seed_ended','3','Passing',3),
-  ('group_seed_ended','4','Dribbling',4), ('group_seed_ended','5','Defending',5), ('group_seed_ended','6','Physical',6),
+  ('group_seed_ended','1','Pace','Speed and acceleration, how quickly they get around the pitch.',1),
+  ('group_seed_ended','2','Shooting','Finishing, shot power and accuracy in front of goal.',2),
+  ('group_seed_ended','3','Passing','Short and long passing accuracy, crossing and vision.',3),
+  ('group_seed_ended','4','Dribbling','Ball control, agility and beating players one-on-one.',4),
+  ('group_seed_ended','5','Defending','Tackling, marking, interceptions and positioning without the ball.',5),
+  ('group_seed_ended','6','Physical','Strength, stamina and aggression in duels.',6),
   -- restricted: 6 attributes
-  ('group_seed_restricted','1','Vision',1), ('group_seed_restricted','2','Finishing',2), ('group_seed_restricted','3','Stamina',3),
-  ('group_seed_restricted','4','Heading',4), ('group_seed_restricted','5','Tackling',5), ('group_seed_restricted','6','Composure',6),
-  -- open (no restriction): 8 attributes
-  ('group_seed_open','1','Pace',1), ('group_seed_open','2','Shooting',2), ('group_seed_open','3','Passing',3),
-  ('group_seed_open','4','Dribbling',4), ('group_seed_open','5','Defending',5), ('group_seed_open','6','Physical',6),
-  ('group_seed_open','7','Vision',7), ('group_seed_open','8','Composure',8);
+  ('group_seed_restricted','1','Vision','Reading the game and spotting the pass others miss.',1),
+  ('group_seed_restricted','2','Finishing','How reliably they convert chances into goals.',2),
+  ('group_seed_restricted','3','Stamina','How long they can keep going at full intensity.',3),
+  ('group_seed_restricted','4','Heading','Winning aerial duels and accuracy with the head.',4),
+  ('group_seed_restricted','5','Tackling','Winning the ball cleanly in challenges.',5),
+  ('group_seed_restricted','6','Composure','Staying calm and making good decisions under pressure.',6),
+  -- open (no restriction): 6 attributes (app maximum)
+  ('group_seed_open','1','Pace','Speed and acceleration, how quickly they get around the pitch.',1),
+  ('group_seed_open','2','Shooting','Finishing, shot power and accuracy in front of goal.',2),
+  ('group_seed_open','3','Passing','Short and long passing accuracy, crossing and vision.',3),
+  ('group_seed_open','4','Dribbling','Ball control, agility and beating players one-on-one.',4),
+  ('group_seed_open','5','Vision','Reading the game and spotting the pass others miss.',5),
+  ('group_seed_open','6','Banter','Dressing-room energy: jokes, chirps and keeping morale up.',6);
 
 CREATE TEMP TABLE seed_awards (gid text, award_id text, name text, ord int) ON COMMIT DROP;
 INSERT INTO seed_awards VALUES
@@ -137,7 +151,7 @@ SELECT 'group:' || g.gid,
          'description', g.description,
          'groupImageUrl', NULL,
          'creatorId', 'b655ce9b-8604-48ed-b3e5-cd5b77a5a5da',
-         'attributes', (SELECT jsonb_agg(jsonb_build_object('id', a.attr_id, 'name', a.name) ORDER BY a.ord)
+         'attributes', (SELECT jsonb_agg(jsonb_build_object('id', a.attr_id, 'name', a.name, 'description', a.description) ORDER BY a.ord)
                         FROM seed_attrs a WHERE a.gid = g.gid),
          'awardCategories', (SELECT jsonb_agg(jsonb_build_object('id', w.award_id, 'name', w.name) ORDER BY w.ord)
                              FROM seed_awards w WHERE w.gid = g.gid),
@@ -149,6 +163,26 @@ SELECT 'group:' || g.gid,
        )
 FROM seed_groups g
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
+-- ---------------------------------------------------------------------
+-- 2b. Give every test user a playing position
+-- ---------------------------------------------------------------------
+UPDATE kv_store_44e0fa0c u
+SET value = u.value || jsonb_build_object('position', p.pos)
+FROM (VALUES
+  ('b655ce9b-8604-48ed-b3e5-cd5b77a5a5da', 'ST'),   -- john doe
+  ('767a9e74-8ddf-45f5-858f-9bf8b07b6c83', 'LW'),   -- test7
+  ('dd5950c3-7ef6-44da-9872-1f84551dcf45', 'CAM'),  -- test6
+  ('173cbdd7-04f3-4751-907a-5d11a153a8fa', 'RW'),   -- test1
+  ('7ad4e00a-e7d4-460c-a233-67bfdb908382', 'CM'),   -- test10
+  ('52372c5c-26b9-4bb3-84ed-5d6261fce480', 'CB'),   -- test8
+  ('12b68c6e-9059-44ea-8e10-66b20770f657', 'CDM'),  -- test3
+  ('c7826a56-7207-4127-b78f-6d2728700a77', 'LB'),   -- test2
+  ('c2674bc1-2a05-43ef-aa9b-d57909efe9d2', 'RB'),   -- test4
+  ('8a459a2f-f6e0-4a0d-8d0d-a901c9d35507', 'GK'),   -- test5
+  ('b1dd66d9-83fc-49db-ba1c-a5ab53e88ca4', 'CF')    -- test9
+) AS p(uid, pos)
+WHERE u.key = 'user:' || p.uid;
 
 -- ---------------------------------------------------------------------
 -- 3. Link groups to every member's userGroups list

@@ -4,12 +4,14 @@ import { Button } from './ui/button';
 import { Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
 import FifaCard, { CardTheme } from './FifaCard';
 import { useAppTheme } from '../lib/theme';
+import type { GroupAttribute } from '../lib/attributes';
 
 interface Member {
   id: string;
   name: string;
   email: string;
   profilePicUrl: string | null;
+  position?: string;
 }
 
 interface MemberWithStats extends Member {
@@ -69,13 +71,17 @@ function MemberCarousel({
   starRatings,
   cardTheme,
   accentBg,
+  currentUserId,
+  onPositionChange,
 }: {
   members: MemberWithStats[];
-  attributes: Array<{ id: string; name: string }>;
+  attributes: GroupAttribute[];
   ratings: any;
   starRatings: any;
   cardTheme: CardTheme;
   accentBg: string;
+  currentUserId?: string | null;
+  onPositionChange?: (position: string) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
@@ -184,6 +190,13 @@ function MemberCarousel({
               peerRating={starRatings[current.id] || null}
               cardTheme={cardTheme}
               showDownload
+              starsBelow
+              // Only your own card lets you pick a position; everyone else's is read-only.
+              edit={
+                onPositionChange && current.id === currentUserId
+                  ? { onPositionChange }
+                  : undefined
+              }
             />
           </motion.div>
         </AnimatePresence>
@@ -208,11 +221,14 @@ function MemberCarousel({
 
 interface ShowroomProps {
   members: Member[];
-  attributes: Array<{ id: string; name: string }>;
+  attributes: GroupAttribute[];
   ratings: any;
   starRatings?: any;
   votes: any;
   awardCategories: Array<{ id: string; name: string }>;
+  currentUserId?: string | null;
+  /** Called when the signed-in user picks a new position on their own card */
+  onPositionChange?: (position: string) => void;
 }
 
 type Theme = 'greenOrange' | 'whiteGold' | 'blackPurple';
@@ -274,7 +290,16 @@ const themes: Record<
   },
 };
 
-export default function Showroom({ members, attributes, ratings, starRatings = {}, votes, awardCategories }: ShowroomProps) {
+export default function Showroom({
+  members,
+  attributes,
+  ratings,
+  starRatings = {},
+  votes,
+  awardCategories,
+  currentUserId,
+  onPositionChange,
+}: ShowroomProps) {
   const { theme } = useAppTheme();
   const [downloading, setDownloading] = useState(false);
   const t = themes[theme];
@@ -322,6 +347,8 @@ export default function Showroom({ members, attributes, ratings, starRatings = {
               starRatings={starRatings}
               cardTheme={t.cardTheme}
               accentBg={t.accentBg}
+              currentUserId={currentUserId}
+              onPositionChange={onPositionChange}
             />
           )}
         </div>

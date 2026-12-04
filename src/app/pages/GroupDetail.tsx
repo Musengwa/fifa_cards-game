@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 import { Checkbox } from '../components/ui/checkbox';
 import { API_BASE_URL, getAuthHeaders } from '../lib/supabase';
-import { getCurrentUserId } from '../lib/auth';
+import { getCurrentUserId, updateUserProfile } from '../lib/auth';
+import { describeAttribute, type GroupAttribute } from '../lib/attributes';
 import { isMainAward, formatAwardName } from '../lib/awards';
 import { useAppTheme } from '../lib/theme';
 import { toast } from 'sonner';
@@ -30,7 +31,7 @@ interface Group {
   description?: string;
   groupImageUrl?: string | null;
   creatorId: string;
-  attributes: Array<{ id: string; name: string }>;
+  attributes: GroupAttribute[];
   awardCategories: Array<{ id: string; name: string }>;
   cardsReleased: boolean;
   analyticsVisible: boolean;
@@ -43,6 +44,7 @@ interface Member {
   name: string;
   email: string;
   profilePicUrl: string | null;
+  position?: string;
 }
 
 /** Tappable avatar + name tile used to pick a member — for rating and for award votes. */
@@ -492,6 +494,20 @@ export default function GroupDetail() {
   }
 
   const otherMembers = members.filter(m => m.id !== currentUserId);
+
+  // Position lives on the user's profile (not per group), so it follows them to every card.
+  const handlePositionChange = async (position: string) => {
+    if (!currentUserId) return;
+    const previous = members.find(m => m.id === currentUserId)?.position;
+    setMembers(prev => prev.map(m => (m.id === currentUserId ? { ...m, position } : m)));
+    try {
+      await updateUserProfile({ position });
+      toast.success(`Position set to ${position}`);
+    } catch {
+      setMembers(prev => prev.map(m => (m.id === currentUserId ? { ...m, position: previous } : m)));
+      toast.error('Failed to save your position');
+    }
+  };
   const hasRatedAll = myRatings.length === otherMembers.length;
   const hasVoted = !!myVote;
 
@@ -513,6 +529,8 @@ export default function GroupDetail() {
               starRatings={starRatings}
               votes={votes}
               awardCategories={group.awardCategories}
+              currentUserId={currentUserId}
+              onPositionChange={handlePositionChange}
             />
           )}
 
@@ -936,6 +954,9 @@ export default function GroupDetail() {
                         <Label>{attr.name}</Label>
                         <span className="font-bold text-lg">{ratingValues[attr.id] || 50}</span>
                       </div>
+                      {describeAttribute(attr) && (
+                        <p className="text-xs text-gray-500 -mt-1">{describeAttribute(attr)}</p>
+                      )}
                       <Slider
                         value={[ratingValues[attr.id] || 50]}
                         onValueChange={([value]) => 

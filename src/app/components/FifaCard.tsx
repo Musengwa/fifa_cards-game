@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { User as UserIcon, Download, Camera, Plus, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { downloadAsPng } from '../lib/download';
 import { StarRatingDisplay } from './StarRating';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+import { describeAttribute, type GroupAttribute } from '../lib/attributes';
 import { toast } from 'sonner';
 import CardIcon from './CardIcon';
 import { CLUBS } from './ClubPicker';
@@ -179,9 +181,24 @@ export interface PeerRating {
   count: number;
 }
 
-interface Attribute {
-  id: string;
-  name: string;
+type Attribute = GroupAttribute;
+
+/**
+ * On a read-only card, hovering (or focusing) a stat shows what it means. Edit
+ * mode skips this so the tooltip never fights the name input / value scrubber.
+ */
+function AttrHint({ attr, edit, children }: { attr: Attribute; edit?: FifaCardEditHandlers; children: ReactElement }) {
+  const description = describeAttribute(attr);
+  if (edit || !description) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="top" sideOffset={6} className="card-export-exclude max-w-[14rem]">
+        <p className="font-bold uppercase tracking-wide">{attr.name}</p>
+        <p className="opacity-90">{description}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 /**
@@ -215,6 +232,8 @@ interface FifaCardProps {
   peerRating?: PeerRating | null;
   /** Show the download-as-PNG button beneath the card */
   showDownload?: boolean;
+  /** Render the peer star rating under the card instead of under the name on the card face */
+  starsBelow?: boolean;
   /** Make the card directly editable in place — see FifaCardEditHandlers */
   edit?: FifaCardEditHandlers;
 }
@@ -282,7 +301,8 @@ function AttrRow({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) 
   const value = ratings[attr.id] ?? 50;
 
   return (
-    <div className="relative flex items-baseline gap-1.5 group">
+    <AttrHint attr={attr} edit={edit}>
+    <div tabIndex={edit ? undefined : 0} className="relative flex items-baseline gap-1.5 group cursor-help outline-none">
       {edit?.onAttrValueChange ? (
         <AttrValueScrubber
           value={value}
@@ -317,6 +337,7 @@ function AttrRow({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) 
         </button>
       )}
     </div>
+    </AttrHint>
   );
 }
 
@@ -325,7 +346,8 @@ function AttrColumn({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProp
   const value = ratings[attr.id] ?? 50;
 
   return (
-    <div className="relative flex flex-col items-center justify-center gap-0.5 group">
+    <AttrHint attr={attr} edit={edit}>
+    <div tabIndex={edit ? undefined : 0} className="relative flex flex-col items-center justify-center gap-0.5 group cursor-help outline-none">
       {edit?.onAttrRemove && (
         <button
           type="button"
@@ -360,6 +382,7 @@ function AttrColumn({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProp
         </span>
       )}
     </div>
+    </AttrHint>
   );
 }
 
@@ -371,6 +394,7 @@ export default function FifaCard({
   cardTheme = 'greenOrange',
   peerRating,
   showDownload = false,
+  starsBelow = false,
   edit,
 }: FifaCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -609,7 +633,7 @@ export default function FifaCard({
                 {user.name}
               </h3>
             )}
-            {peerRating && peerRating.count > 0 && (
+            {!starsBelow && peerRating && peerRating.count > 0 && (
               <div className="flex items-center justify-center gap-1.5 mt-1">
                 <StarRatingDisplay value={peerRating.average} size={11} color={shield.pos} />
                 <span className={`text-[9px] font-semibold ${shield.statLabel}`}>({peerRating.count})</span>
@@ -711,7 +735,7 @@ export default function FifaCard({
                 {user.name}
               </h3>
             )}
-            {peerRating && peerRating.count > 0 && (
+            {!starsBelow && peerRating && peerRating.count > 0 && (
               <div className="flex items-center justify-center gap-1.5 mt-1">
                 <StarRatingDisplay value={peerRating.average} size={11} color={shield.pos} />
                 <span className={`text-[9px] font-semibold ${shield.statLabel}`}>({peerRating.count})</span>
@@ -794,16 +818,29 @@ export default function FifaCard({
     </div>
   );
 
+  // The idle float looks great on a read-only card, but a card you're actively
+  // typing/tapping into shouldn't drift under the cursor — hold it still in edit
+  // mode. A position-only picker (your own card in the showroom) is a single tap
+  // into a popover, so that card keeps floating like everyone else's.
+  const holdStill = !!edit && Object.keys(edit).some((k) => k !== 'onPositionChange');
+
   return (
     <div data-keep-colors className="flex flex-col items-center gap-3">
       <motion.div
-        // The idle float looks great on a read-only card, but a card you're actively
-        // typing/tapping into shouldn't drift under the cursor — hold it still in edit mode.
-        animate={edit ? { y: 0 } : { y: [0, -10, 0] }}
-        transition={edit ? { duration: 0 } : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+        animate={holdStill ? { y: 0 } : { y: [0, -10, 0] }}
+        transition={holdStill ? { duration: 0 } : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
       >
         {cardFront}
       </motion.div>
+
+      {starsBelow && peerRating && peerRating.count > 0 && (
+        <div className="flex items-center justify-center gap-2">
+          <StarRatingDisplay value={peerRating.average} size={20} color="text-yellow-400" />
+          <span className="text-sm font-semibold text-white/70">
+            {peerRating.average.toFixed(1)} · {peerRating.count} rating{peerRating.count !== 1 ? 's' : ''}
+          </span>
+        </div>
+      )}
 
       {showDownload && (
         createPortal(
