@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { Button } from '../components/ui/button';
 import { Label } from '../components/ui/label';
 import {
-  ArrowLeft, Sparkles, Palette, RefreshCw, Download, Star,
+  ArrowLeft, Sparkles, Palette, RefreshCw, Download,
 } from 'lucide-react';
 import FifaCard, { CardTheme } from '../components/FifaCard';
 import ClubPicker, { Club } from '../components/ClubPicker';
@@ -34,22 +34,6 @@ const THEME_OPTIONS: { key: CardTheme; label: string; preview: string }[] = [
   { key: 'blackPurple', label: 'Custom', preview: 'from-purple-700 to-fuchsia-400' },
 ];
 
-function StarPicker({ value, onChange, color }: { value: number; onChange: (v: number) => void; color: string }) {
-  return (
-    <div className="flex gap-1">
-      {Array.from({ length: 5 }, (_, i) => (
-        <button key={i} type="button" onClick={() => onChange(i + 1)}>
-          <Star
-            className={`w-5 h-5 transition-colors ${
-              i < value ? color + ' fill-current' : 'text-gray-300'
-            }`}
-          />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export default function CreateCard() {
   const navigate = useNavigate();
   const { tokens } = useAppTheme();
@@ -64,10 +48,9 @@ export default function CreateCard() {
   const [club, setClub] = useState('');
   const [clubLogoUrl, setClubLogoUrl] = useState<string | null>(null);
   const [clubPickerOpen, setClubPickerOpen] = useState(false);
-  const [weakFoot, setWeakFoot] = useState(3);
-  const [skillMoves, setSkillMoves] = useState(3);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [stats, setStats] = useState<Stat[]>(DEFAULT_STATS);
+  const [highlightedStatId, setHighlightedStatId] = useState<string | null>(null);
   const [cardTheme, setCardTheme] = useState<CardTheme>(tokens.cardTheme);
   const [downloading, setDownloading] = useState(false);
 
@@ -85,12 +68,15 @@ export default function CreateCard() {
 
   const addStat = () => {
     if (stats.length >= 6) { toast.info('Maximum 6 stats'); return; }
-    setStats((prev) => [...prev, { id: Date.now().toString(), name: 'STAT', value: 70 }]);
+    const id = Date.now().toString();
+    setHighlightedStatId(id);
+    setStats((prev) => [...prev, { id, name: 'STAT', value: 70 }]);
   };
 
   const removeStat = (id: string) => {
     if (stats.length <= 1) return;
     setStats((prev) => prev.filter((s) => s.id !== id));
+    if (highlightedStatId === id) setHighlightedStatId(null);
   };
 
   const handleDownloadPng = async () => {
@@ -107,7 +93,7 @@ export default function CreateCard() {
     setName('YOUR NAME'); setPosition('ST');
     setNationality(''); setNationalityFlagUrl(null);
     setClub(''); setClubLogoUrl(null);
-    setWeakFoot(3); setSkillMoves(3); setImageUrl(null); setStats(DEFAULT_STATS);
+    setImageUrl(null); setStats(DEFAULT_STATS); setHighlightedStatId(null);
     setCardTheme('greenOrange');
   };
 
@@ -161,8 +147,6 @@ export default function CreateCard() {
     nationalityFlagUrl,
     club,
     clubLogoUrl,
-    weakFoot,
-    skillMoves,
   };
   const cardAttributes = stats.map((s) => ({ id: s.id, name: s.name }));
   const cardRatings = Object.fromEntries(stats.map((s) => [s.id, s.value]));
@@ -239,6 +223,7 @@ export default function CreateCard() {
               onAttrValueChange: (id, value) => updateStat(id, 'value', value),
               onAttrRemove: stats.length > 1 ? removeStat : undefined,
               onAttrAdd: addStat,
+              highlightedAttributeId: highlightedStatId,
               canAddAttr: stats.length < 6,
             }}
           />
@@ -261,37 +246,25 @@ export default function CreateCard() {
               <Palette className="w-3.5 h-3.5" />
               Theme
             </Label>
-            <div className="flex gap-3 flex-wrap">
+            <div className="grid grid-cols-3 gap-1">
               {THEME_OPTIONS.map(({ key, label, preview }) => (
                 <button
                   key={key}
                   onClick={() => setCardTheme(key)}
-                  className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all ${
+                  className={`flex w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 px-1 py-2 text-[10px] font-bold transition-all ${
                     cardTheme === key
-                      ? 'border-yellow-400 bg-yellow-400/10 text-yellow-300 scale-105 shadow-lg shadow-yellow-400/20'
-                      : 'border-white/20 text-white/60 hover:border-white/40 hover:text-white'
+                      ? `border-yellow-400 bg-yellow-400/10 ${
+                          cardTheme === 'whiteGold' ? 'text-amber-950' : 'text-yellow-100'
+                        } shadow-lg shadow-yellow-400/20`
+                      : cardTheme === 'whiteGold'
+                        ? 'border-amber-900/30 text-amber-900 hover:border-amber-900/60 hover:text-amber-950'
+                        : 'border-white/45 text-white/95 hover:border-white/70 hover:text-white'
                   }`}
                 >
-                  <span className={`w-5 h-5 rounded-full bg-gradient-to-br ${preview} shrink-0 shadow`} />
+                  <span className={`h-3.5 w-3.5 shrink-0 rounded-full bg-gradient-to-br ${preview} shadow`} />
                   {label}
                 </button>
               ))}
-            </div>
-          </section>
-
-          {/* Weak Foot & Skill Moves */}
-          <section className="grid grid-cols-2 gap-6">
-            <div>
-              <Label className={`text-xs font-bold uppercase tracking-widest ${labelColor} mb-2 block`}>
-                Weak Foot (WF)
-              </Label>
-              <StarPicker value={weakFoot} onChange={setWeakFoot} color="text-yellow-400" />
-            </div>
-            <div>
-              <Label className={`text-xs font-bold uppercase tracking-widest ${labelColor} mb-2 block`}>
-                Skill Moves (SM)
-              </Label>
-              <StarPicker value={skillMoves} onChange={setSkillMoves} color="text-yellow-400" />
             </div>
           </section>
 
