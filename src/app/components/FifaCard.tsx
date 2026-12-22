@@ -219,6 +219,7 @@ export interface FifaCardEditHandlers {
   onAttrValueChange?: (id: string, value: number) => void;
   onAttrRemove?: (id: string) => void;
   onAttrAdd?: () => void;
+  highlightedAttributeId?: string | null;
   canAddAttr?: boolean;
 }
 
@@ -299,10 +300,14 @@ interface AttrEditRowProps {
 /** One stat, laid out value-then-label — used by the two-column `sideBadges` themes. */
 function AttrRow({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) {
   const value = ratings[attr.id] ?? 50;
+  const highlightClass =
+    edit?.highlightedAttributeId === attr.id
+      ? 'rounded-md bg-yellow-300/15 ring-2 ring-yellow-300/80 shadow-[0_0_14px_rgba(250,204,21,0.75)] px-1 py-1'
+      : '';
 
   return (
     <AttrHint attr={attr} edit={edit}>
-    <div tabIndex={edit ? undefined : 0} className="relative flex items-baseline gap-1.5 group cursor-help outline-none">
+    <div tabIndex={edit ? undefined : 0} className={`relative flex items-baseline gap-1.5 group cursor-help outline-none ${highlightClass}`}>
       {edit?.onAttrValueChange ? (
         <AttrValueScrubber
           value={value}
@@ -344,10 +349,14 @@ function AttrRow({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) 
 /** One stat, laid out label-over-value — used by the single-row `bottomBadges` theme. */
 function AttrColumn({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) {
   const value = ratings[attr.id] ?? 50;
+  const highlightClass =
+    edit?.highlightedAttributeId === attr.id
+      ? 'rounded-md bg-yellow-300/15 ring-2 ring-yellow-300/80 shadow-[0_0_14px_rgba(250,204,21,0.75)] px-1 py-1'
+      : '';
 
   return (
     <AttrHint attr={attr} edit={edit}>
-    <div tabIndex={edit ? undefined : 0} className="relative flex flex-col items-center justify-center gap-0.5 group cursor-help outline-none">
+    <div tabIndex={edit ? undefined : 0} className={`relative flex flex-col items-center justify-center gap-0.5 group cursor-help outline-none ${highlightClass}`}>
       {edit?.onAttrRemove && (
         <button
           type="button"
@@ -458,6 +467,39 @@ export default function FifaCard({
     </div>
   );
 
+  const positionLabel = edit?.onPositionChange ? (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={`inline-flex items-center justify-center bg-transparent border border-current/50 rounded px-1 py-0.5 m-0 leading-none text-xs font-black uppercase tracking-wide mt-0.5 ${shield.pos} ${shield.shadow} underline decoration-dotted underline-offset-4 decoration-1`}
+        >
+          {user.position || 'POS'}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-52 p-2">
+        <div className="grid grid-cols-4 gap-1">
+          {POSITIONS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => edit.onPositionChange!(p)}
+              className={`text-xs font-bold py-1.5 rounded transition-colors ${
+                p === user.position ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  ) : user.position ? (
+    <span className={`inline-flex items-center justify-center border border-current/50 rounded px-1 py-0.5 text-xs font-black uppercase tracking-wide mt-0.5 ${shield.pos} ${shield.shadow}`}>
+      {user.position}
+    </span>
+  ) : null;
+
   const cardFront = (
     <div
       ref={cardRef}
@@ -488,50 +530,17 @@ export default function FifaCard({
         className="absolute flex flex-col items-center text-center"
         style={{ top: '16%', left: shield.layout === 'bottomBadges' ? '12%' : '11%', width: '24%' }}
       >
-        <span className={`text-5xl font-semibold leading-none ${shield.ovr} ${shield.shadow}`}>
+        <span className={`text-5xl font-black leading-none ${shield.ovr} ${shield.shadow}`}>
           {overall || '-'}
         </span>
-        {edit?.onPositionChange ? (
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className={`bg-transparent border-0 p-0 m-0 leading-none text-xs font-black uppercase tracking-wide mt-0.5 ${shield.pos} ${shield.shadow} underline decoration-dotted underline-offset-4 decoration-1`}
-              >
-                {user.position || 'POS'}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-52 p-2">
-              <div className="grid grid-cols-4 gap-1">
-                {POSITIONS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => edit.onPositionChange!(p)}
-                    className={`text-xs font-bold py-1.5 rounded transition-colors ${
-                      p === user.position ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
-        ) : (
-          user.position && (
-            <span className={`text-xs font-black uppercase tracking-wide mt-0.5 ${shield.pos} ${shield.shadow}`}>
-              {user.position}
-            </span>
-          )
-        )}
+        {shield.layout === 'bottomBadges' && positionLabel}
       </div>
 
       {shield.layout === 'sideBadges' ? (
         <>
           {/* Nationality flag */}
           {(user.nationalityFlagUrl || edit?.onNationTap) && (
-            <div className="absolute" style={{ top: '31%', left: '9%', width: '10%' }}>
+            <div className="absolute" style={{ top: '31%', left: '15%', width: '10%' }}>
               {edit?.onNationTap ? (
                 <button
                   type="button"
@@ -547,11 +556,31 @@ export default function FifaCard({
             </div>
           )}
 
+          {positionLabel && (
+            <div
+              className="absolute flex justify-center text-center"
+              style={{
+                top: (user.nationalityFlagUrl || edit?.onNationTap) ? '36%' : '31%',
+                left: '12%',
+                width: '16%',
+              }}
+            >
+              {positionLabel}
+            </div>
+          )}
+
           {/* Club badge */}
           {(user.clubLogoUrl || edit?.onClubTap) && (
             <div
               className="absolute"
-              style={{ top: (user.nationalityFlagUrl || edit?.onNationTap) ? '38%' : '31%', left: '9%', width: '10%' }}
+              style={{
+                top:
+                  (user.nationalityFlagUrl || edit?.onNationTap)
+                    ? positionLabel ? '44%' : '38%'
+                    : positionLabel ? '38%' : '31%',
+                left: '15%',
+                width: '10%',
+              }}
             >
               {edit?.onClubTap ? (
                 <button
