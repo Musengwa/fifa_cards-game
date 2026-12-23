@@ -219,7 +219,6 @@ export interface FifaCardEditHandlers {
   onAttrValueChange?: (id: string, value: number) => void;
   onAttrRemove?: (id: string) => void;
   onAttrAdd?: () => void;
-  highlightedAttributeId?: string | null;
   canAddAttr?: boolean;
 }
 
@@ -300,14 +299,10 @@ interface AttrEditRowProps {
 /** One stat, laid out value-then-label — used by the two-column `sideBadges` themes. */
 function AttrRow({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) {
   const value = ratings[attr.id] ?? 50;
-  const highlightClass =
-    edit?.highlightedAttributeId === attr.id
-      ? 'rounded-md bg-yellow-300/15 ring-2 ring-yellow-300/80 shadow-[0_0_14px_rgba(250,204,21,0.75)] px-1 py-1'
-      : '';
 
   return (
     <AttrHint attr={attr} edit={edit}>
-    <div tabIndex={edit ? undefined : 0} className={`relative flex items-baseline gap-1.5 group cursor-help outline-none ${highlightClass}`}>
+    <div tabIndex={edit ? undefined : 0} className="relative flex items-baseline gap-1.5 group cursor-help outline-none">
       {edit?.onAttrValueChange ? (
         <AttrValueScrubber
           value={value}
@@ -349,14 +344,10 @@ function AttrRow({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) 
 /** One stat, laid out label-over-value — used by the single-row `bottomBadges` theme. */
 function AttrColumn({ attr, ratings, hasRatings, shield, edit }: AttrEditRowProps) {
   const value = ratings[attr.id] ?? 50;
-  const highlightClass =
-    edit?.highlightedAttributeId === attr.id
-      ? 'rounded-md bg-yellow-300/15 ring-2 ring-yellow-300/80 shadow-[0_0_14px_rgba(250,204,21,0.75)] px-1 py-1'
-      : '';
 
   return (
     <AttrHint attr={attr} edit={edit}>
-    <div tabIndex={edit ? undefined : 0} className={`relative flex flex-col items-center justify-center gap-0.5 group cursor-help outline-none ${highlightClass}`}>
+    <div tabIndex={edit ? undefined : 0} className="relative flex flex-col items-center justify-center gap-0.5 group cursor-help outline-none">
       {edit?.onAttrRemove && (
         <button
           type="button"
@@ -672,8 +663,16 @@ export default function FifaCard({
 
           {/* Stats — two columns split by a vertical divider, matching the reference layout */}
           {(leftAttrs.length > 0 || rightAttrs.length > 0 || edit?.onAttrAdd) && (
-            <div className="absolute" style={{ top: '65%', left: '12%', width: '76%', height: '27%' }}>
-              <div className={`grid grid-cols-2 divide-x h-full ${shield.divider}`}>
+            <div
+              className="absolute"
+              style={{
+                top: cardTheme === 'blackPurple' ? '63%' : '65%',
+                left: cardTheme === 'blackPurple' ? 0 : '12%',
+                width: cardTheme === 'blackPurple' ? '100%' : '76%',
+                height: '27%',
+              }}
+            >
+              <div className={`grid grid-cols-2 divide-x h-full ${cardTheme === 'blackPurple' ? 'mx-auto w-4/5' : ''} ${shield.divider}`}>
                 <div className="flex flex-col justify-center gap-1.5 pr-3">
                   {leftAttrs.map((attr) => (
                     <AttrRow key={attr.id} attr={attr} ratings={ratings} hasRatings={hasRatings} shield={shield} edit={edit} />
@@ -774,7 +773,10 @@ export default function FifaCard({
 
           {/* Stats — single row, label above value, matching the reference layout */}
           {(attributes.length > 0 || edit?.onAttrAdd) && (
-            <div className="absolute" style={{ top: '65%', left: '9%', width: '82%', height: '13%' }}>
+            <div
+              className="absolute"
+              style={{ top: cardTheme === 'greenOrange' ? '63%' : '65%', left: '9%', width: '82%', height: '13%' }}
+            >
               <div
                 className="grid h-full"
                 style={{ gridTemplateColumns: `repeat(${attributes.length + (edit?.onAttrAdd && edit.canAddAttr !== false ? 1 : 0)}, minmax(0, 1fr))` }}

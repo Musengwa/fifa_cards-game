@@ -50,7 +50,6 @@ export default function CreateCard() {
   const [clubPickerOpen, setClubPickerOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [stats, setStats] = useState<Stat[]>(DEFAULT_STATS);
-  const [highlightedStatId, setHighlightedStatId] = useState<string | null>(null);
   const [cardTheme, setCardTheme] = useState<CardTheme>(tokens.cardTheme);
   const [downloading, setDownloading] = useState(false);
 
@@ -69,14 +68,12 @@ export default function CreateCard() {
   const addStat = () => {
     if (stats.length >= 6) { toast.info('Maximum 6 stats'); return; }
     const id = Date.now().toString();
-    setHighlightedStatId(id);
     setStats((prev) => [...prev, { id, name: 'STAT', value: 70 }]);
   };
 
   const removeStat = (id: string) => {
     if (stats.length <= 1) return;
     setStats((prev) => prev.filter((s) => s.id !== id));
-    if (highlightedStatId === id) setHighlightedStatId(null);
   };
 
   const handleDownloadPng = async () => {
@@ -93,7 +90,7 @@ export default function CreateCard() {
     setName('YOUR NAME'); setPosition('ST');
     setNationality(''); setNationalityFlagUrl(null);
     setClub(''); setClubLogoUrl(null);
-    setImageUrl(null); setStats(DEFAULT_STATS); setHighlightedStatId(null);
+    setImageUrl(null); setStats(DEFAULT_STATS);
     setCardTheme('greenOrange');
   };
 
@@ -223,7 +220,6 @@ export default function CreateCard() {
               onAttrValueChange: (id, value) => updateStat(id, 'value', value),
               onAttrRemove: stats.length > 1 ? removeStat : undefined,
               onAttrAdd: addStat,
-              highlightedAttributeId: highlightedStatId,
               canAddAttr: stats.length < 6,
             }}
           />
