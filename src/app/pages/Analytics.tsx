@@ -154,11 +154,11 @@ export default function Analytics() {
 
         {/* Session-ended banner */}
         {group.sessionEnded && (
-          <div data-keep-colors className="mb-6 bg-gradient-to-r from-purple-900/60 to-fuchsia-900/60 border border-purple-500/30 rounded-xl px-5 py-4 flex items-center gap-3">
-            <Lock className="w-5 h-5 text-purple-400 shrink-0" />
+          <div className="mb-6 bg-primary/10 border border-primary/30 rounded-xl px-5 py-4 flex items-center gap-3">
+            <Lock className="w-5 h-5 text-primary shrink-0" />
             <div>
-              <p className="text-purple-200 font-semibold text-sm">Session Ended: Final Results</p>
-              <p className="text-purple-300/70 text-xs mt-0.5">These are the definitive analytics. No further changes can be made.</p>
+              <p className="text-primary font-semibold text-sm">Session Ended: Final Results</p>
+              <p className="text-muted-foreground text-xs mt-0.5">These are the definitive analytics. No further changes can be made.</p>
             </div>
           </div>
         )}
@@ -194,7 +194,7 @@ export default function Analytics() {
                   </div>
                 )}
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{member.name}</span>
-                <span className="text-sm font-bold text-emerald-400">{member.overall}</span>
+                <span className={`text-sm font-bold ${tokens.accentText}`}>{member.overall}</span>
               </div>
             ))}
           </div>
@@ -249,7 +249,7 @@ export default function Analytics() {
         {voteChartData.length > 0 && (
           <div className="mb-6">
             <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-yellow-400" />
+              <Trophy className={`w-5 h-5 ${tokens.accentText}`} />
               Award Results
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -313,7 +313,7 @@ export default function Analytics() {
                             <span className="font-semibold text-slate-200">{voter?.name || 'Unknown'}</span>
                             {' voted for '}
                           </span>
-                          <span className="font-bold text-emerald-400">{votedMember?.name || 'Unknown'}</span>
+                          <span className={`font-bold ${tokens.accentText}`}>{votedMember?.name || 'Unknown'}</span>
                         </div>
                       );
                     }).filter(Boolean)}

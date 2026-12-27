@@ -13,10 +13,16 @@ interface ThemeTokens {
   bgGradient: string;
   accentText: string;
   accentTextSecondary: string;
+  selectionText: string;
+  successText: string;
   accentBg: string;
   gradientBtn: string;
   border: string;
   ring: string;
+  activeSessionBanner: string;
+  endedSessionBanner: string;
+  releasedStatusText: string;
+  pendingStatusText: string;
   /** Text/icon color for the see-through top and bottom navs, readable on this theme's page background. */
   navText: string;
   /** Mirrored into CSS custom properties so every shadcn primitive (Button, Input,
@@ -38,10 +44,16 @@ export const APP_THEMES: Record<AppTheme, ThemeTokens> = {
     bgGradient: 'from-green-950 via-emerald-900 to-green-950',
     accentText: 'text-yellow-400',
     accentTextSecondary: 'text-green-200',
+    selectionText: 'text-green-800',
+    successText: 'text-green-700',
     accentBg: 'bg-yellow-500',
     gradientBtn: 'from-green-600 to-yellow-500',
     border: 'border-yellow-500/40',
     ring: 'ring-yellow-400',
+    activeSessionBanner: 'bg-gradient-to-r from-green-700 to-emerald-700 text-white',
+    endedSessionBanner: 'bg-gradient-to-r from-amber-500 to-yellow-600 text-amber-950',
+    releasedStatusText: 'text-green-400',
+    pendingStatusText: 'text-amber-400',
     navText: 'text-white',
     cssVars: {
       primary: '#eab308',
@@ -58,10 +70,16 @@ export const APP_THEMES: Record<AppTheme, ThemeTokens> = {
     bgGradient: 'from-white via-yellow-50 to-yellow-100',
     accentText: 'text-yellow-600',
     accentTextSecondary: 'text-gray-600',
+    selectionText: 'text-amber-900',
+    successText: 'text-amber-800',
     accentBg: 'bg-yellow-500',
     gradientBtn: 'from-yellow-400 to-amber-400',
     border: 'border-yellow-500/50',
     ring: 'ring-yellow-500',
+    activeSessionBanner: 'bg-gradient-to-r from-yellow-100 to-amber-200 text-amber-950',
+    endedSessionBanner: 'bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950',
+    releasedStatusText: 'text-amber-800',
+    pendingStatusText: 'text-slate-700',
     navText: 'text-gray-900',
     cssVars: {
       primary: '#eab308',
@@ -78,10 +96,16 @@ export const APP_THEMES: Record<AppTheme, ThemeTokens> = {
     bgGradient: 'from-black via-purple-950 to-black',
     accentText: 'text-purple-400',
     accentTextSecondary: 'text-purple-200',
+    selectionText: 'text-purple-800',
+    successText: 'text-purple-700',
     accentBg: 'bg-purple-500',
     gradientBtn: 'from-purple-600 to-fuchsia-600',
     border: 'border-purple-500/60',
     ring: 'ring-purple-500',
+    activeSessionBanner: 'bg-gradient-to-r from-purple-700 to-fuchsia-700 text-white',
+    endedSessionBanner: 'bg-gradient-to-r from-fuchsia-900 to-purple-900 text-white',
+    releasedStatusText: 'text-purple-300',
+    pendingStatusText: 'text-fuchsia-300',
     navText: 'text-white',
     cssVars: {
       primary: '#9333ea',

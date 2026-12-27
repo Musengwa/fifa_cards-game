@@ -9,10 +9,12 @@ import { ArrowLeft, Plus, X, Star } from 'lucide-react';
 import { API_BASE_URL, getAuthHeaders } from '../lib/supabase';
 import { isMainAward, formatAwardName } from '../lib/awards';
 import { MAX_ATTRIBUTES, describeAttribute, type GroupAttribute } from '../lib/attributes';
+import { useAppTheme } from '../lib/theme';
 import { toast } from 'sonner';
 
 export default function CreateGroup() {
   const navigate = useNavigate();
+  const { tokens } = useAppTheme();
   const [loading, setLoading] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [description, setDescription] = useState('');
@@ -206,7 +208,7 @@ export default function CreateGroup() {
                   {attributes.map((attr) => (
                     <div
                       key={attr.id}
-                      className="flex items-center gap-2 bg-green-100 text-green-800 pl-3 pr-2 py-1.5 rounded-lg"
+                      className="flex items-center gap-2 bg-accent text-accent-foreground border border-primary/30 pl-3 pr-2 py-1.5 rounded-lg"
                     >
                       <span className="font-semibold shrink-0 w-24 truncate">{attr.name}</span>
                       <input
@@ -214,12 +216,12 @@ export default function CreateGroup() {
                         onChange={(e) => updateAttributeDescription(attr.id, e.target.value)}
                         placeholder="Add a description"
                         maxLength={140}
-                        className="flex-1 min-w-0 bg-transparent text-sm text-green-900 placeholder:text-green-700/50 outline-none border-b border-transparent focus:border-green-600"
+                        className="flex-1 min-w-0 bg-transparent text-sm text-accent-foreground placeholder:text-accent-foreground/50 outline-none border-b border-transparent focus:border-primary"
                       />
                       <button
                         type="button"
                         onClick={() => removeAttribute(attr.id)}
-                        className="hover:text-red-600 shrink-0"
+                        className={`hover:text-primary shrink-0 ${tokens.accentText}`}
                         aria-label={`Remove ${attr.name}`}
                       >
                         <X className="w-4 h-4" />

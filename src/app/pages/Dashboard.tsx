@@ -85,8 +85,8 @@ export default function Dashboard() {
             {userProfile?.profilePicUrl ? (
               <img src={userProfile.profilePicUrl} alt={userProfile.name} className="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover shrink-0" />
             ) : (
-              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gray-300 flex items-center justify-center shrink-0">
-                <User className="w-6 h-6 sm:w-8 sm:h-8 text-gray-600" />
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <User className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
               </div>
             )}
             <div className="min-w-0">
@@ -115,18 +115,18 @@ export default function Dashboard() {
               <Card
                 key={group.id}
                 className={`hover:shadow-lg transition-all cursor-pointer overflow-hidden bg-white/10 border-white/20 text-white hover:bg-white/15 ${
-                  group.sessionEnded ? 'border-purple-400/40' : ''
+                  group.sessionEnded ? tokens.border : ''
                 }`}
                 onClick={() => navigate(`/group/${group.id}`)}
               >
                 {/* Session status banner */}
                 {group.sessionEnded ? (
-                  <div data-keep-colors className="bg-gradient-to-r from-purple-700 to-fuchsia-700 text-white text-xs font-semibold px-3 py-1 flex items-center gap-1.5">
+                  <div data-keep-colors className={`${tokens.endedSessionBanner} text-xs font-semibold px-3 py-1 flex items-center gap-1.5`}>
                     <Lock className="w-3 h-3" />
                     Session Ended: Results Available
                   </div>
                 ) : (
-                  <div data-keep-colors className="bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xs font-semibold px-3 py-1 flex items-center gap-1.5">
+                  <div data-keep-colors className={`${tokens.activeSessionBanner} text-xs font-semibold px-3 py-1 flex items-center gap-1.5`}>
                     <Clock className="w-3 h-3" />
                     Active Session
                   </div>
@@ -150,7 +150,7 @@ export default function Dashboard() {
                     <CardContent className="pt-0 pb-3">
                       <div className="flex items-center justify-between text-xs sm:text-sm">
                         <span className="text-white/50">Cards:</span>
-                        <span className={`font-semibold flex items-center gap-1 ${group.cardsReleased ? 'text-green-400' : 'text-amber-400'}`}>
+                        <span className={`font-semibold flex items-center gap-1 ${group.cardsReleased ? tokens.releasedStatusText : tokens.pendingStatusText}`}>
                           {group.cardsReleased ? (
                             <><Check className="w-3 h-3" /> Released</>
                           ) : (
@@ -165,7 +165,7 @@ export default function Dashboard() {
                               <div
                                 key={member.id}
                                 title={member.name}
-                                className="w-8 h-8 rounded-full ring-2 ring-slate-900/80 overflow-hidden bg-slate-700 flex items-center justify-center"
+                                className={`w-8 h-8 rounded-full ring-2 ${tokens.ring} overflow-hidden bg-primary/10 flex items-center justify-center`}
                               >
                                 {member.profilePicUrl ? (
                                   <img
@@ -174,7 +174,7 @@ export default function Dashboard() {
                                     className="w-full h-full object-cover"
                                   />
                                 ) : (
-                                  <User className="w-4 h-4 text-slate-300" />
+                                  <User className="w-4 h-4 text-primary" />
                                 )}
                               </div>
                             ))}
