@@ -1,7 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
-import { projectId, publicAnonKey } from '/utils/supabase/info';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+export const publicAnonKey =
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-const supabaseUrl = `https://${projectId}.supabase.co`;
+if (!supabaseUrl) {
+  throw new Error('Missing VITE_SUPABASE_URL in the environment');
+}
+if (!publicAnonKey) {
+  throw new Error('Missing VITE_SUPABASE_PUBLISHABLE_KEY or VITE_SUPABASE_ANON_KEY in the environment');
+}
+
+export const projectId = new URL(supabaseUrl).hostname.split('.')[0];
 
 console.log('Initializing Supabase client:', {
   url: supabaseUrl,
@@ -17,7 +26,7 @@ export const supabase = createClient(supabaseUrl, publicAnonKey, {
   }
 });
 
-export const API_BASE_URL = `https://${projectId}.supabase.co/functions/v1/make-server-44e0fa0c`;
+export const API_BASE_URL = `${supabaseUrl}/functions/v1/server/make-server-44e0fa0c`;
 
 export const getAuthHeaders = () => {
   const token = localStorage.getItem('access_token');

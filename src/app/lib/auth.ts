@@ -1,4 +1,4 @@
-import { supabase, API_BASE_URL, getAuthHeaders } from './supabase';
+import { supabase, API_BASE_URL, getAuthHeaders, publicAnonKey } from './supabase';
 
 export interface User {
   id: string;
@@ -30,8 +30,6 @@ export const updateUserProfile = async (
 export const signUp = async (email: string, password: string, name: string) => {
   try {
     console.log('Starting signup process...', { email, name });
-
-    const { publicAnonKey } = await import('/utils/supabase/info');
 
     const response = await fetch(`${API_BASE_URL}/auth/signup`, {
       method: 'POST',
