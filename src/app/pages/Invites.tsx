@@ -148,8 +148,14 @@ export default function Invites() {
               <p className="text-gray-500">
                 When someone invites you to a group, it will appear here
               </p>
-              <Button onClick={() => navigate('/dashboard')}>
-                Back to Dashboard
+              <Button
+                onClick={() => navigate('/dashboard')}
+                variant="outline"
+                size="icon"
+                aria-label="Back to dashboard"
+                title="Back to dashboard"
+              >
+                <ArrowLeft className="w-5 h-5" />
               </Button>
             </CardContent>
           </Card>

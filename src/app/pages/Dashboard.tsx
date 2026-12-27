@@ -20,6 +20,7 @@ interface Group {
   sessionEnded?: boolean;
   groupImageUrl?: string | null;
   createdAt: string;
+  members?: Array<{ id: string; name: string; profilePicUrl: string | null }>;
 }
 
 export default function Dashboard() {
@@ -157,6 +158,34 @@ export default function Dashboard() {
                           )}
                         </span>
                       </div>
+                      {group.members && group.members.length > 0 && (
+                        <div className="flex items-center mt-3">
+                          <div className="flex -space-x-2">
+                            {group.members.slice(0, 5).map((member) => (
+                              <div
+                                key={member.id}
+                                title={member.name}
+                                className="w-8 h-8 rounded-full ring-2 ring-slate-900/80 overflow-hidden bg-slate-700 flex items-center justify-center"
+                              >
+                                {member.profilePicUrl ? (
+                                  <img
+                                    src={member.profilePicUrl}
+                                    alt={member.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <User className="w-4 h-4 text-slate-300" />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          {group.members.length > 5 && (
+                            <span className="ml-2 text-xs text-white/60">
+                              +{group.members.length - 5}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </CardContent>
                   </div>
 

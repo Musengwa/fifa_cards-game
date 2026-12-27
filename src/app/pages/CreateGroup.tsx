@@ -131,11 +131,13 @@ export default function CreateGroup() {
       <div className="max-w-4xl mx-auto">
         <Button
           variant="ghost"
+          size="icon"
+          aria-label="Back to dashboard"
+          title="Back to dashboard"
           className="text-white mb-6"
           onClick={() => navigate('/dashboard')}
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Dashboard
+          <ArrowLeft className="w-5 h-5" />
         </Button>
 
         <Card>

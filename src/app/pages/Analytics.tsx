@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button } from '../components/ui/button';
-import { ArrowLeft, Trophy, Lock, BarChart2 } from 'lucide-react';
+import { ArrowLeft, Trophy, Lock, BarChart2, User } from 'lucide-react';
 import { API_BASE_URL, getAuthHeaders } from '../lib/supabase';
 import { formatAwardName } from '../lib/awards';
 import { useAppTheme } from '../lib/theme';
@@ -22,7 +22,7 @@ interface Group {
   awardCategories: Array<{ id: string; name: string }>;
 }
 
-interface Member { id: string; name: string; }
+interface Member { id: string; name: string; profilePicUrl: string | null; }
 
 interface VoteRecord {
   groupId: string;
@@ -92,10 +92,19 @@ export default function Analytics() {
 
   const overallRatingsData = members.map(member => {
     const mr = ratings[member.id];
-    if (!mr) return { name: member.name, overall: 0 };
+    if (!mr) {
+      return {
+        id: member.id,
+        name: member.name,
+        profilePicUrl: member.profilePicUrl,
+        overall: 0,
+      };
+    }
     const scores = Object.values(mr) as number[];
     return {
+      id: member.id,
       name: member.name,
+      profilePicUrl: member.profilePicUrl,
       overall: scores.length > 0 ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length) : 0,
     };
   }).sort((a, b) => b.overall - a.overall);
@@ -166,6 +175,29 @@ export default function Analytics() {
               <Bar dataKey="overall" fill="#10b981" name="Overall Score" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          <div className="mt-4 space-y-2">
+            {overallRatingsData.map((member, index) => (
+              <div
+                key={member.id}
+                className="flex items-center gap-3 rounded-lg bg-slate-700/40 px-3 py-2"
+              >
+                <span className="w-6 text-right text-sm font-bold text-slate-400">{index + 1}</span>
+                {member.profilePicUrl ? (
+                  <img
+                    src={member.profilePicUrl}
+                    alt={member.name}
+                    className="w-9 h-9 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-slate-600 flex items-center justify-center">
+                    <User className="w-4 h-4 text-slate-300" />
+                  </div>
+                )}
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{member.name}</span>
+                <span className="text-sm font-bold text-emerald-400">{member.overall}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Attribute Comparison */}

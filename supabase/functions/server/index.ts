@@ -480,8 +480,31 @@ app.get("/make-server-44e0fa0c/user/groups", async (c) => {
 
     const groupIds = await kv.get(`userGroups:${userId}`) || [];
     const groups = await kv.mget(groupIds.map((id: string) => `group:${id}`));
+    const availableGroups = groups.filter(Boolean);
+    const memberIds = [...new Set(
+      availableGroups.flatMap((group: any) => group.memberIds || [])
+    )];
+    const memberProfiles = memberIds.length > 0
+      ? await kv.mget(memberIds.map((id: string) => `user:${id}`))
+      : [];
+    const profilesById = new Map<string, { id: string; name: string; profilePicUrl: string | null }>(
+      memberProfiles
+        .filter((profile: any) => profile && typeof profile.id === 'string')
+        .map((profile: any) => [profile.id, {
+          id: profile.id,
+          name: profile.name,
+          profilePicUrl: profile.profilePicUrl || null,
+        }] as const)
+    );
 
-    return c.json({ groups: groups.filter(Boolean) });
+    return c.json({
+      groups: availableGroups.map((group: any) => ({
+        ...group,
+        members: (group.memberIds || [])
+          .map((id: string) => profilesById.get(id))
+          .filter(Boolean),
+      })),
+    });
   } catch (error) {
     console.error('Error fetching user groups:', error);
     return c.json({ error: 'Failed to fetch groups' }, 500);

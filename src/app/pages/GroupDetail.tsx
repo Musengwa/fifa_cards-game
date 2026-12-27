@@ -4,6 +4,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Switch } from '../components/ui/switch';
@@ -112,6 +113,7 @@ export default function GroupDetail() {
   const [ratingValues, setRatingValues] = useState<{ [key: string]: number }>({});
   const [overallStars, setOverallStars] = useState(0);
   const [voteSelections, setVoteSelections] = useState<{ [key: string]: string }>({});
+  const [openAwardId, setOpenAwardId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [copied, setCopied] = useState(false);
@@ -564,12 +566,13 @@ export default function GroupDetail() {
           <div className="w-full sm:w-auto">
             <Button
               variant="ghost"
+              size="icon"
+              aria-label="Back to dashboard"
+              title="Back to dashboard"
               className="text-white mb-3 sm:mb-4"
               onClick={() => navigate('/dashboard')}
             >
-              <ArrowLeft className="hidden sm:block w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Back to Dashboard</span>
-              <span className="sm:hidden">Back</span>
+              <ArrowLeft className="w-5 h-5" />
             </Button>
             <div className="flex items-center gap-4">
               {group.groupImageUrl && (
@@ -1002,29 +1005,77 @@ export default function GroupDetail() {
                   </p>
                 )}
 
-                <div className="space-y-4 sm:space-y-6">
-                  {group.awardCategories.map((award) => (
-                    <div key={award.id} className="space-y-2">
-                      <Label className="text-sm sm:text-base flex items-center gap-1.5">
-                        {formatAwardName(award.name)}
-                        {isMainAward(award.name) && (
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-amber-500">Main</span>
-                        )}
-                      </Label>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                        {otherMembers.map((member) => (
-                          <MemberTile
-                            key={member.id}
-                            member={member}
-                            selected={voteSelections[award.id] === member.id}
-                            onClick={() => setVoteSelections({ ...voteSelections, [award.id]: member.id })}
-                            disabled={group.sessionEnded}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                <Accordion
+                  type="single"
+                  collapsible
+                  value={openAwardId}
+                  onValueChange={setOpenAwardId}
+                  className="space-y-3"
+                >
+                  {group.awardCategories.map((award) => {
+                    const selectedMember = members.find((member) => member.id === voteSelections[award.id]);
 
+                    return (
+                      <AccordionItem
+                        key={award.id}
+                        value={award.id}
+                        className="rounded-xl border border-slate-200 px-3 sm:px-4"
+                      >
+                        <AccordionTrigger className="items-center py-3 hover:no-underline">
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate text-sm font-semibold sm:text-base">
+                                {formatAwardName(award.name)}
+                              </span>
+                              {isMainAward(award.name) && (
+                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-amber-500">Main</span>
+                              )}
+                            </div>
+                            {selectedMember ? (
+                              <div className="flex shrink-0 items-center gap-2">
+                                <span className="max-w-20 truncate text-xs text-slate-500">{selectedMember.name}</span>
+                                {selectedMember.profilePicUrl ? (
+                                  <img
+                                    src={selectedMember.profilePicUrl}
+                                    alt={selectedMember.name}
+                                    className="h-9 w-9 rounded-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200">
+                                    <UserIcon className="h-4 w-4 text-slate-500" />
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="shrink-0 text-xs text-slate-500">
+                                {group.sessionEnded ? 'No vote' : 'Choose candidate'}
+                              </span>
+                            )}
+                          </div>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+                            {otherMembers.map((member) => (
+                              <MemberTile
+                                key={member.id}
+                                member={member}
+                                selected={voteSelections[award.id] === member.id}
+                                onClick={() => {
+                                  setVoteSelections((current) => ({ ...current, [award.id]: member.id }));
+                                  setOpenAwardId('');
+                                }}
+                                disabled={group.sessionEnded}
+                              />
+                            ))}
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    );
+                  })}
+
+                </Accordion>
+
+                <div className="pt-4">
                   <Button
                     onClick={handleSubmitVotes}
                     className="w-full"
@@ -1063,7 +1114,20 @@ export default function GroupDetail() {
                                   const member = members.find(m => m.id === userId);
                                   return (
                                     <div key={userId} className="flex justify-between items-center">
-                                      <span>{member?.name || 'Unknown'}</span>
+                                      <div className="flex min-w-0 items-center gap-2">
+                                        {member?.profilePicUrl ? (
+                                          <img
+                                            src={member.profilePicUrl}
+                                            alt={member.name}
+                                            className="w-8 h-8 rounded-full object-cover shrink-0"
+                                          />
+                                        ) : (
+                                          <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+                                            <UserIcon className="w-4 h-4 text-gray-500" />
+                                          </div>
+                                        )}
+                                        <span className="truncate">{member?.name || 'Unknown'}</span>
+                                      </div>
                                       <span className="font-bold">{count} vote{count !== 1 ? 's' : ''}</span>
                                     </div>
                                   );
