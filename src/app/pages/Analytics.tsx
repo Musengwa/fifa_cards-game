@@ -41,6 +41,7 @@ export default function Analytics() {
   const [votes, setVotes] = useState<any>({});
   const [allVoteRecords, setAllVoteRecords] = useState<VoteRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => { loadAnalyticsData(); }, [groupId]);
 
@@ -49,6 +50,12 @@ export default function Analytics() {
       const groupRes = await fetch(`${API_BASE_URL}/group/${groupId}`, { headers: getAuthHeaders() });
       const groupData = await groupRes.json();
       if (!groupRes.ok) { toast.error('Failed to load group'); navigate('/dashboard'); return; }
+      if (!groupData.group.sessionEnded) {
+        setRedirecting(true);
+        toast.info('Analytics are available after the session ends.');
+        navigate(`/group/${groupId}`, { replace: true });
+        return;
+      }
       setGroup(groupData.group);
 
       const membersRes = await fetch(`${API_BASE_URL}/group/${groupId}/members`, { headers: getAuthHeaders() });
@@ -69,7 +76,7 @@ export default function Analytics() {
     }
   };
 
-  if (loading) {
+  if (loading || redirecting) {
     return <PageLoader />;
   }
 

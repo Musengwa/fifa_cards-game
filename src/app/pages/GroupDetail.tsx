@@ -10,7 +10,7 @@ import { Label } from '../components/ui/label';
 import { Switch } from '../components/ui/switch';
 import { Slider } from '../components/ui/slider';
 import {
-  ArrowLeft, Share2, Settings, Users, TrendingUp, Award, Search, Copy, Check, BarChart3,
+  ArrowLeft, Share2, Settings, Users, TrendingUp, Award, Search, Copy, Check,
   StopCircle, Trophy, AlertTriangle, User as UserIcon, CheckCircle2, Trash2,
 } from 'lucide-react';
 import { Checkbox } from '../components/ui/checkbox';
@@ -681,15 +681,6 @@ export default function GroupDetail() {
 
             {isCreator && (
               <>
-                <Button
-                  onClick={() => navigate(`/group/${groupId}/analytics`)}
-                  variant="outline"
-                  className="flex-1 sm:flex-none"
-                >
-                  <BarChart3 className="w-4 h-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Analytics</span>
-                </Button>
-
                 <Button
                   onClick={handleEndSession}
                   variant="destructive"

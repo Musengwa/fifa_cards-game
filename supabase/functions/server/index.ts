@@ -845,6 +845,10 @@ app.get("/make-server-44e0fa0c/group/:groupId/ratings", async (c) => {
       return c.json({ error: 'Not a member of this group' }, 403);
     }
 
+    if (!group.sessionEnded) {
+      return c.json({ error: 'Analytics are available after the session ends' }, 403);
+    }
+
     // Only show ratings if cards are released OR user is creator
     if (!group.cardsReleased && group.creatorId !== userId) {
       return c.json({ ratings: [] });
@@ -988,6 +992,10 @@ app.get("/make-server-44e0fa0c/group/:groupId/votes", async (c) => {
 
     if (!group.memberIds.includes(userId)) {
       return c.json({ error: 'Not a member of this group' }, 403);
+    }
+
+    if (!group.sessionEnded) {
+      return c.json({ error: 'Analytics are available after the session ends' }, 403);
     }
 
     // Only show votes if analytics are visible OR user is creator
