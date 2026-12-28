@@ -135,7 +135,7 @@ export default function CandidateOrbit({
             style={{ width: plan.size, height: plan.size }}
           >
             <div
-              className={`h-full w-full overflow-hidden rounded-full border-2 bg-zinc-800 shadow-lg transition-colors duration-700 ${
+              className={`h-full w-full overflow-hidden rounded-full border-2 bg-zinc-800 shadow-lg transition-colors delay-700 duration-500 ${
                 won ? 'border-yellow-400 ring-2 ring-yellow-400/60' : 'border-white/30'
               }`}
             >
@@ -147,9 +147,10 @@ export default function CandidateOrbit({
                 </div>
               )}
             </div>
-            {revealed && count > 0 && (
+            {count > 0 && (
               <span
-                className={`absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                aria-hidden={!revealed}
+                className={`transition-opacity delay-1000 duration-500 ${revealed ? 'opacity-100' : 'opacity-0'} absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
                   won ? 'bg-yellow-400 text-black' : 'bg-zinc-700 text-white'
                 }`}
               >

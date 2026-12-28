@@ -140,6 +140,9 @@ function AwardSegment({
   ));
   const animated = status === 'active';
   const winnerName = winner?.member?.name ?? 'Former member';
+  const tiedWith = candidates
+    .filter(m => winner && m.id !== winner.member?.id && voteCounts[m.id] === winner.votes)
+    .map(m => m.name);
   const totalVotes = Object.values(voteCounts).reduce((sum, n) => sum + n, 0);
 
   const [lights] = useState(() =>
@@ -168,7 +171,9 @@ function AwardSegment({
     >
       <h3 className="hidden lg:block text-3xl font-black text-white drop-shadow-lg leading-tight">{winnerName}</h3>
       <p className="text-sm text-amber-200/80 lg:mt-1">
-        Won with {winner.votes} of {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
+        {tiedWith.length > 0
+          ? `Tied on ${winner.votes} ${winner.votes === 1 ? 'vote' : 'votes'} with ${tiedWith.join(', ')}`
+          : `Won with ${winner.votes} of ${totalVotes} ${totalVotes === 1 ? 'vote' : 'votes'}`}
       </p>
     </motion.div>
   );
@@ -339,7 +344,7 @@ function AwardSegment({
         </div>
 
         {/* Winner summary + next control, mobile only — desktop renders these in the side column instead */}
-        <div className="lg:hidden z-20 shrink-0 flex flex-col items-center gap-2">
+        <div className="lg:hidden z-20 shrink-0 min-h-[4.5rem] flex flex-col items-center gap-2">
           {winnerSummaryNode}
           {nextControlNode}
         </div>
