@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button } from '../components/ui/button';
-import { ArrowLeft, Trophy, Lock, BarChart2 } from 'lucide-react';
+import { ArrowLeft, Trophy, Lock, BarChart2, User } from 'lucide-react';
 import { API_BASE_URL, getAuthHeaders } from '../lib/supabase';
 import { formatAwardName } from '../lib/awards';
 import { useAppTheme } from '../lib/theme';
@@ -22,7 +22,7 @@ interface Group {
   awardCategories: Array<{ id: string; name: string }>;
 }
 
-interface Member { id: string; name: string; }
+interface Member { id: string; name: string; profilePicUrl: string | null; }
 
 interface VoteRecord {
   groupId: string;
@@ -92,10 +92,19 @@ export default function Analytics() {
 
   const overallRatingsData = members.map(member => {
     const mr = ratings[member.id];
-    if (!mr) return { name: member.name, overall: 0 };
+    if (!mr) {
+      return {
+        id: member.id,
+        name: member.name,
+        profilePicUrl: member.profilePicUrl,
+        overall: 0,
+      };
+    }
     const scores = Object.values(mr) as number[];
     return {
+      id: member.id,
       name: member.name,
+      profilePicUrl: member.profilePicUrl,
       overall: scores.length > 0 ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length) : 0,
     };
   }).sort((a, b) => b.overall - a.overall);
@@ -145,11 +154,11 @@ export default function Analytics() {
 
         {/* Session-ended banner */}
         {group.sessionEnded && (
-          <div data-keep-colors className="mb-6 bg-gradient-to-r from-purple-900/60 to-fuchsia-900/60 border border-purple-500/30 rounded-xl px-5 py-4 flex items-center gap-3">
-            <Lock className="w-5 h-5 text-purple-400 shrink-0" />
+          <div className="mb-6 bg-primary/10 border border-primary/30 rounded-xl px-5 py-4 flex items-center gap-3">
+            <Lock className="w-5 h-5 text-primary shrink-0" />
             <div>
-              <p className="text-purple-200 font-semibold text-sm">Session Ended: Final Results</p>
-              <p className="text-purple-300/70 text-xs mt-0.5">These are the definitive analytics. No further changes can be made.</p>
+              <p className="text-primary font-semibold text-sm">Session Ended: Final Results</p>
+              <p className="text-muted-foreground text-xs mt-0.5">These are the definitive analytics. No further changes can be made.</p>
             </div>
           </div>
         )}
@@ -166,6 +175,29 @@ export default function Analytics() {
               <Bar dataKey="overall" fill="#10b981" name="Overall Score" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          <div className="mt-4 space-y-2">
+            {overallRatingsData.map((member, index) => (
+              <div
+                key={member.id}
+                className="flex items-center gap-3 rounded-lg bg-slate-700/40 px-3 py-2"
+              >
+                <span className="w-6 text-right text-sm font-bold text-slate-400">{index + 1}</span>
+                {member.profilePicUrl ? (
+                  <img
+                    src={member.profilePicUrl}
+                    alt={member.name}
+                    className="w-9 h-9 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-slate-600 flex items-center justify-center">
+                    <User className="w-4 h-4 text-slate-300" />
+                  </div>
+                )}
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{member.name}</span>
+                <span className={`text-sm font-bold ${tokens.accentText}`}>{member.overall}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Attribute Comparison */}
@@ -217,7 +249,7 @@ export default function Analytics() {
         {voteChartData.length > 0 && (
           <div className="mb-6">
             <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-yellow-400" />
+              <Trophy className={`w-5 h-5 ${tokens.accentText}`} />
               Award Results
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -281,7 +313,7 @@ export default function Analytics() {
                             <span className="font-semibold text-slate-200">{voter?.name || 'Unknown'}</span>
                             {' voted for '}
                           </span>
-                          <span className="font-bold text-emerald-400">{votedMember?.name || 'Unknown'}</span>
+                          <span className={`font-bold ${tokens.accentText}`}>{votedMember?.name || 'Unknown'}</span>
                         </div>
                       );
                     }).filter(Boolean)}

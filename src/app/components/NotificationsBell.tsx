@@ -23,7 +23,7 @@ import {
 const POLL_MS = 20000;
 
 function notificationIcon(type: string) {
-  if (type === "member_joined") return <UserPlus className="size-4 text-emerald-400 shrink-0" />;
+  if (type === "member_joined") return <UserPlus className="size-4 text-primary shrink-0" />;
   if (type === "invite_sent") return <Mail className="size-4 text-sky-400 shrink-0" />;
   return <Bell className="size-4 text-white/60 shrink-0" />;
 }
@@ -100,7 +100,7 @@ export default function NotificationsBell() {
       <Button variant="ghost" size="icon" aria-label="Notifications" onClick={openList} className={`relative ${tokens.navText} hover:bg-transparent hover:opacity-80`}>
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-green-500 ring-2 ring-black/20" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-black/20" />
         )}
       </Button>
 

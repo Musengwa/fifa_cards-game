@@ -68,7 +68,7 @@ export default function TopBar() {
                   <Button variant="ghost" size="icon" aria-label="Open menu" className={`relative ${tokens.navText} hover:bg-transparent hover:opacity-80`}>
                     <Menu className="w-5 h-5" />
                     {pendingInviteCount > 0 && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-green-500 ring-2 ring-black/20" />
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-black/20" />
                     )}
                   </Button>
                 </DropdownMenuTrigger>
@@ -90,7 +90,7 @@ export default function TopBar() {
                     <Bell className="size-4" />
                     Invites
                     {pendingInviteCount > 0 && (
-                      <span className="ml-auto w-2 h-2 rounded-full bg-green-500" />
+                      <span className="ml-auto w-2 h-2 rounded-full bg-primary" />
                     )}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setProfileOpen(true)}>

@@ -4,6 +4,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Switch } from '../components/ui/switch';
@@ -61,13 +62,15 @@ function MemberTile({
   selected?: boolean;
   badge?: ReactNode;
 }) {
+  const { tokens } = useAppTheme();
+
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       className={`flex flex-col items-center gap-1.5 p-2 sm:p-3 rounded-xl border-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
-        selected ? 'border-green-500 bg-green-500/10' : 'border-transparent hover:border-black/10 hover:bg-black/5'
+        selected ? `border-primary bg-primary/10 ${tokens.selectionText}` : 'border-transparent hover:border-black/10 hover:bg-black/5'
       }`}
     >
       <div className="relative">
@@ -78,8 +81,8 @@ function MemberTile({
             className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover"
           />
         ) : (
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-200 flex items-center justify-center">
-            <UserIcon className="w-7 h-7 text-gray-500" />
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center">
+            <UserIcon className="w-7 h-7 text-primary" />
           </div>
         )}
         {badge}
@@ -112,6 +115,7 @@ export default function GroupDetail() {
   const [ratingValues, setRatingValues] = useState<{ [key: string]: number }>({});
   const [overallStars, setOverallStars] = useState(0);
   const [voteSelections, setVoteSelections] = useState<{ [key: string]: string }>({});
+  const [openAwardId, setOpenAwardId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [copied, setCopied] = useState(false);
@@ -564,12 +568,13 @@ export default function GroupDetail() {
           <div className="w-full sm:w-auto">
             <Button
               variant="ghost"
+              size="icon"
+              aria-label="Back to dashboard"
+              title="Back to dashboard"
               className="text-white mb-3 sm:mb-4"
               onClick={() => navigate('/dashboard')}
             >
-              <ArrowLeft className="hidden sm:block w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Back to Dashboard</span>
-              <span className="sm:hidden">Back</span>
+              <ArrowLeft className="w-5 h-5" />
             </Button>
             <div className="flex items-center gap-4">
               {group.groupImageUrl && (
@@ -582,9 +587,9 @@ export default function GroupDetail() {
               <div>
                 <h1 className="text-2xl sm:text-4xl font-bold text-white mb-1 sm:mb-2">{group.name}</h1>
                 {group.description && (
-                  <p className="text-sm sm:text-base text-green-100 mb-1 sm:mb-2">{group.description}</p>
+                  <p className={`text-sm sm:text-base ${tokens.accentTextSecondary} mb-1 sm:mb-2`}>{group.description}</p>
                 )}
-                <p className="text-sm sm:text-base text-green-100">
+                <p className={`text-sm sm:text-base ${tokens.accentTextSecondary}`}>
                   {members.length} member{members.length !== 1 ? 's' : ''}
                   {isCreator && ' • Creator'}
                 </p>
@@ -901,7 +906,7 @@ export default function GroupDetail() {
               </CardHeader>
               <CardContent>
                 {hasRatedAll ? (
-                  <p className="text-green-600 font-medium text-sm sm:text-base">
+                  <p className={`${tokens.successText} font-medium text-sm sm:text-base`}>
                     You've rated all members! {!group.sessionEnded && 'You can update your ratings anytime.'}
                   </p>
                 ) : (
@@ -920,8 +925,8 @@ export default function GroupDetail() {
                         onClick={() => openRateDialog(member)}
                         disabled={group.sessionEnded}
                         badge={hasRated && (
-                          <div className="absolute -bottom-0.5 -right-0.5 bg-green-500 rounded-full p-0.5 border-2 border-white">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                          <div className="absolute -bottom-0.5 -right-0.5 bg-primary rounded-full p-0.5 border-2 border-background">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-primary-foreground" />
                           </div>
                         )}
                       />
@@ -997,34 +1002,82 @@ export default function GroupDetail() {
               </CardHeader>
               <CardContent>
                 {hasVoted && (
-                  <p className="text-green-600 font-medium mb-4 text-sm sm:text-base">
+                  <p className={`${tokens.successText} font-medium mb-4 text-sm sm:text-base`}>
                     You've submitted your votes! {!group.sessionEnded && 'You can update them anytime.'}
                   </p>
                 )}
 
-                <div className="space-y-4 sm:space-y-6">
-                  {group.awardCategories.map((award) => (
-                    <div key={award.id} className="space-y-2">
-                      <Label className="text-sm sm:text-base flex items-center gap-1.5">
-                        {formatAwardName(award.name)}
-                        {isMainAward(award.name) && (
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-amber-500">Main</span>
-                        )}
-                      </Label>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                        {otherMembers.map((member) => (
-                          <MemberTile
-                            key={member.id}
-                            member={member}
-                            selected={voteSelections[award.id] === member.id}
-                            onClick={() => setVoteSelections({ ...voteSelections, [award.id]: member.id })}
-                            disabled={group.sessionEnded}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                <Accordion
+                  type="single"
+                  collapsible
+                  value={openAwardId}
+                  onValueChange={setOpenAwardId}
+                  className="space-y-3"
+                >
+                  {group.awardCategories.map((award) => {
+                    const selectedMember = members.find((member) => member.id === voteSelections[award.id]);
 
+                    return (
+                      <AccordionItem
+                        key={award.id}
+                        value={award.id}
+                        className="rounded-xl border border-primary/30 px-3 sm:px-4"
+                      >
+                        <AccordionTrigger className="items-center py-3 hover:no-underline [&>svg]:text-primary">
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate text-sm font-semibold sm:text-base">
+                                {formatAwardName(award.name)}
+                              </span>
+                              {isMainAward(award.name) && (
+                                <span className={`shrink-0 text-[10px] font-bold uppercase tracking-wide ${tokens.selectionText}`}>Main</span>
+                              )}
+                            </div>
+                            {selectedMember ? (
+                              <div className="flex shrink-0 items-center gap-2">
+                                <span className={`max-w-20 truncate text-xs ${tokens.selectionText}`}>{selectedMember.name}</span>
+                                {selectedMember.profilePicUrl ? (
+                                  <img
+                                    src={selectedMember.profilePicUrl}
+                                    alt={selectedMember.name}
+                                    className="h-9 w-9 rounded-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
+                                    <UserIcon className="h-4 w-4 text-primary" />
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className={`shrink-0 text-xs ${tokens.selectionText}`}>
+                                {group.sessionEnded ? 'No vote' : 'Choose candidate'}
+                              </span>
+                            )}
+                          </div>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+                            {otherMembers.map((member) => (
+                              <MemberTile
+                                key={member.id}
+                                member={member}
+                                selected={voteSelections[award.id] === member.id}
+                                onClick={() => {
+                                  setVoteSelections((current) => ({ ...current, [award.id]: member.id }));
+                                  setOpenAwardId('');
+                                }}
+                                disabled={group.sessionEnded}
+                              />
+                            ))}
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    );
+                  })}
+
+                </Accordion>
+
+                <div className="pt-4">
                   <Button
                     onClick={handleSubmitVotes}
                     className="w-full"
@@ -1035,53 +1088,6 @@ export default function GroupDetail() {
                   </Button>
                 </div>
 
-                {/* Analytics */}
-                {(group.analyticsVisible || isCreator) && Object.keys(votes).length > 0 && (
-                  <div className="mt-8 space-y-4">
-                    <h3 className="text-lg font-semibold">Voting Results</h3>
-                    {group.awardCategories.map((award) => {
-                      const awardVotes = votes[award.id] || {};
-                      const sortedVotes = Object.entries(awardVotes)
-                        .sort(([, a]: any, [, b]: any) => b - a);
-
-                      return (
-                        <Card key={award.id}>
-                          <CardHeader>
-                            <CardTitle className="text-base flex items-center gap-1.5">
-                              {formatAwardName(award.name)}
-                              {isMainAward(award.name) && (
-                                <span className="text-[10px] font-bold uppercase tracking-wide text-amber-500">Main</span>
-                              )}
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            {sortedVotes.length === 0 ? (
-                              <p className="text-gray-500">No votes yet</p>
-                            ) : (
-                              <div className="space-y-2">
-                                {sortedVotes.map(([userId, count]: any) => {
-                                  const member = members.find(m => m.id === userId);
-                                  return (
-                                    <div key={userId} className="flex justify-between items-center">
-                                      <span>{member?.name || 'Unknown'}</span>
-                                      <span className="font-bold">{count} vote{count !== 1 ? 's' : ''}</span>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {!group.analyticsVisible && !isCreator && (
-                  <p className="text-sm text-gray-500 mt-4 text-center">
-                    Voting results will be visible when the creator enables analytics
-                  </p>
-                )}
               </CardContent>
             </Card>
           </TabsContent>

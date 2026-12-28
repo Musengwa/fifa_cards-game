@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { ArrowLeft, Check, X, Users, Mail } from 'lucide-react';
 import { API_BASE_URL, getAuthHeaders } from '../lib/supabase';
 import { isAuthenticated } from '../lib/auth';
+import { useAppTheme } from '../lib/theme';
 import PageLoader from '../components/PageLoader';
 import { toast } from 'sonner';
 
@@ -25,6 +26,7 @@ interface Invite {
 
 export default function Invites() {
   const navigate = useNavigate();
+  const { tokens } = useAppTheme();
   const [invites, setInvites] = useState<Invite[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingInvites, setProcessingInvites] = useState<string[]>([]);
@@ -133,7 +135,7 @@ export default function Invites() {
           </Button>
           <div>
             <h1 className="text-4xl font-bold text-white">Invitations</h1>
-            <p className="text-green-100 mt-1">
+            <p className={`${tokens.accentTextSecondary} mt-1`}>
               {invites.length} pending invitation{invites.length !== 1 ? 's' : ''}
             </p>
           </div>
@@ -148,8 +150,14 @@ export default function Invites() {
               <p className="text-gray-500">
                 When someone invites you to a group, it will appear here
               </p>
-              <Button onClick={() => navigate('/dashboard')}>
-                Back to Dashboard
+              <Button
+                onClick={() => navigate('/dashboard')}
+                variant="outline"
+                size="icon"
+                aria-label="Back to dashboard"
+                title="Back to dashboard"
+              >
+                <ArrowLeft className="w-5 h-5" />
               </Button>
             </CardContent>
           </Card>
@@ -167,8 +175,8 @@ export default function Invites() {
                           className="w-16 h-16 rounded-lg object-cover"
                         />
                       ) : (
-                        <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
-                          <Users className="w-8 h-8 text-white" />
+                        <div className={`w-16 h-16 rounded-lg bg-gradient-to-br ${tokens.gradientBtn} flex items-center justify-center`}>
+                          <Users className="w-8 h-8 text-primary-foreground" />
                         </div>
                       )}
                       <div>
