@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from './ui/button';
 import { Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -100,7 +100,6 @@ function MemberCarousel({
 
   if (total === 0) return null;
   const current = members[index];
-  const rank = index + 1;
 
   const variants = {
     enter: (dir: number) => ({
@@ -204,9 +203,6 @@ function MemberCarousel({
 
       {/* Info row */}
       <div className="text-center mt-2">
-        <p className="text-white/60 text-sm font-semibold tracking-wide">
-          {rank} / {total}
-        </p>
         {current.awardsWon > 0 && (
           <div className="flex justify-center gap-1 mt-2">
             {Array(current.awardsWon).fill(null).map((_, i) => (
@@ -304,7 +300,20 @@ export default function Showroom({
   const [downloading, setDownloading] = useState(false);
   const t = themes[theme];
 
-  const membersWithStats = members
+  const memberIdsKey = members.map(({ id }) => id).join('|');
+  const randomizedMemberIds = useMemo(() => {
+    const shuffledIds = memberIdsKey ? memberIdsKey.split('|') : [];
+    for (let i = shuffledIds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledIds[i], shuffledIds[j]] = [shuffledIds[j], shuffledIds[i]];
+    }
+    return shuffledIds;
+  }, [memberIdsKey]);
+  const membersById = new Map(members.map((member) => [member.id, member]));
+
+  const membersWithStats = randomizedMemberIds
+    .map((id) => membersById.get(id))
+    .filter((member): member is Member => member !== undefined)
     .map((member) => {
       const memberRatings = ratings[member.id];
       let overall = 0;
@@ -321,8 +330,7 @@ export default function Showroom({
         if (top === member.id) awardsWon++;
       });
       return { ...member, overall, awardsWon };
-    })
-    .sort((a, b) => b.overall - a.overall);
+    });
 
   return (
     <div

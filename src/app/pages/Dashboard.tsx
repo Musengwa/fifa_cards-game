@@ -152,7 +152,7 @@ export default function Dashboard() {
                         <span className="text-white/50">Cards:</span>
                         <span className={`font-semibold flex items-center gap-1 ${group.cardsReleased ? tokens.releasedStatusText : tokens.pendingStatusText}`}>
                           {group.cardsReleased ? (
-                            <><Check className="w-3 h-3" /> Released</>
+                            <Check className="w-3 h-3" aria-label="Cards released" />
                           ) : (
                             <><Clock className="w-3 h-3" /> Pending</>
                           )}
