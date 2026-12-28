@@ -654,9 +654,8 @@ export default function FifaCard({
               </h3>
             )}
             {!starsBelow && peerRating && peerRating.count > 0 && (
-              <div className="flex items-center justify-center gap-1.5 mt-1">
+              <div className="flex items-center justify-center mt-1">
                 <StarRatingDisplay value={peerRating.average} size={11} color={shield.pos} />
-                <span className={`text-[9px] font-semibold ${shield.statLabel}`}>({peerRating.count})</span>
               </div>
             )}
           </div>
@@ -764,9 +763,8 @@ export default function FifaCard({
               </h3>
             )}
             {!starsBelow && peerRating && peerRating.count > 0 && (
-              <div className="flex items-center justify-center gap-1.5 mt-1">
+              <div className="flex items-center justify-center mt-1">
                 <StarRatingDisplay value={peerRating.average} size={11} color={shield.pos} />
-                <span className={`text-[9px] font-semibold ${shield.statLabel}`}>({peerRating.count})</span>
               </div>
             )}
           </div>
@@ -865,11 +863,8 @@ export default function FifaCard({
       </motion.div>
 
       {starsBelow && peerRating && peerRating.count > 0 && (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center justify-center">
           <StarRatingDisplay value={peerRating.average} size={20} color="text-yellow-400" />
-          <span className="text-sm font-semibold text-white/70">
-            {peerRating.average.toFixed(1)} · {peerRating.count} rating{peerRating.count !== 1 ? 's' : ''}
-          </span>
         </div>
       )}
 

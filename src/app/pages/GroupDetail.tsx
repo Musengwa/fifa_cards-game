@@ -10,7 +10,7 @@ import { Label } from '../components/ui/label';
 import { Switch } from '../components/ui/switch';
 import { Slider } from '../components/ui/slider';
 import {
-  ArrowLeft, Share2, Settings, Users, TrendingUp, Award, Search, Copy, Check, BarChart3,
+  Share2, Settings, Users, TrendingUp, Award, Search, Copy, Check,
   StopCircle, Trophy, AlertTriangle, User as UserIcon, CheckCircle2, Trash2,
 } from 'lucide-react';
 import { Checkbox } from '../components/ui/checkbox';
@@ -531,8 +531,6 @@ export default function GroupDetail() {
               attributes={group.attributes}
               ratings={ratings}
               starRatings={starRatings}
-              votes={votes}
-              awardCategories={group.awardCategories}
               currentUserId={currentUserId}
               onPositionChange={handlePositionChange}
             />
@@ -566,16 +564,6 @@ export default function GroupDetail() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 sm:mb-8">
           <div className="w-full sm:w-auto">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Back to dashboard"
-              title="Back to dashboard"
-              className="text-white mb-3 sm:mb-4"
-              onClick={() => navigate('/dashboard')}
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
             <div className="flex items-center gap-4">
               {group.groupImageUrl && (
                 <img
@@ -681,15 +669,6 @@ export default function GroupDetail() {
 
             {isCreator && (
               <>
-                <Button
-                  onClick={() => navigate(`/group/${groupId}/analytics`)}
-                  variant="outline"
-                  className="flex-1 sm:flex-none"
-                >
-                  <BarChart3 className="w-4 h-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Analytics</span>
-                </Button>
-
                 <Button
                   onClick={handleEndSession}
                   variant="destructive"
