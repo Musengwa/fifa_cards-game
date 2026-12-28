@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from './ui/button';
-import { Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import FifaCard, { CardTheme } from './FifaCard';
 import { useAppTheme } from '../lib/theme';
 import type { GroupAttribute } from '../lib/attributes';
@@ -16,7 +16,6 @@ interface Member {
 
 interface MemberWithStats extends Member {
   overall: number;
-  awardsWon: number;
 }
 
 /** Shortest signed distance from `index` to `i` around a circular deck of `total` cards. */
@@ -201,16 +200,6 @@ function MemberCarousel({
         </AnimatePresence>
       </div>
 
-      {/* Info row */}
-      <div className="text-center mt-2">
-        {current.awardsWon > 0 && (
-          <div className="flex justify-center gap-1 mt-2">
-            {Array(current.awardsWon).fill(null).map((_, i) => (
-              <Trophy key={i} className="w-4 h-4 text-yellow-400" />
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -220,8 +209,6 @@ interface ShowroomProps {
   attributes: GroupAttribute[];
   ratings: any;
   starRatings?: any;
-  votes: any;
-  awardCategories: Array<{ id: string; name: string }>;
   currentUserId?: string | null;
   /** Called when the signed-in user picks a new position on their own card */
   onPositionChange?: (position: string) => void;
@@ -291,8 +278,6 @@ export default function Showroom({
   attributes,
   ratings,
   starRatings = {},
-  votes,
-  awardCategories,
   currentUserId,
   onPositionChange,
 }: ShowroomProps) {
@@ -323,13 +308,7 @@ export default function Showroom({
           ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length)
           : 0;
       }
-      let awardsWon = 0;
-      Object.keys(votes).forEach((awardId) => {
-        const awardVotes = votes[awardId];
-        const top = Object.entries(awardVotes).sort(([, a]: any, [, b]: any) => b - a)[0]?.[0];
-        if (top === member.id) awardsWon++;
-      });
-      return { ...member, overall, awardsWon };
+      return { ...member, overall };
     });
 
   return (

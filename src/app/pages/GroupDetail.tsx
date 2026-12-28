@@ -531,8 +531,6 @@ export default function GroupDetail() {
               attributes={group.attributes}
               ratings={ratings}
               starRatings={starRatings}
-              votes={votes}
-              awardCategories={group.awardCategories}
               currentUserId={currentUserId}
               onPositionChange={handlePositionChange}
             />
