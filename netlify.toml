@@ -1,0 +1,6 @@
+[build.environment]
+  # These values are public by design: Vite inlines the Supabase project URL and
+  # publishable key into the browser bundle, so secrets scanning always finds them.
+  # SUPABASE_URL is listed because it has the same value as VITE_SUPABASE_URL.
+  # Never add SUPABASE_SERVICE_ROLE_KEY here: it must stay out of the bundle.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_PUBLISHABLE_KEY,SUPABASE_URL"
